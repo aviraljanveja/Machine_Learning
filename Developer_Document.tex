@@ -9,6 +9,7 @@
 
 \usepackage{csquotes}
 \usepackage{amsmath}
+\usepackage{amssymb} 
 
 \usepackage{microtype}
 \usepackage{hyperref}
@@ -17,130 +18,190 @@
 \usepackage{graphicx}
 \graphicspath{{images/}}
 
-\title{\textbf{\Huge Chapter - 1 \\ Learning from Data}}
+\title{\textbf{\Huge Chapter - 1 \\ Learning From Data}}
 \author{Aviral Janveja}
 \date{}
 
 
 \begin{document}
 
+
 \maketitle
 
 
 \section{Introduction}
+Let us look at the fundamentals of machine learning, using an example from the domain of finance. Suppose someone applies for a bank loan. Now, the bank must decide whether granting the loan is a good idea or not, since their goal is to maximize profit while minimizing risk. Naturally, the bank has no magic formula to predict whether a customer will make timely repayments or not. However, it is indeed possible to look at similar customers from the past and examine how their repayment behavior turned out to be. 
 
-Artificial Intelligence refers to the ability of machines, to perform tasks that typically require human intelligence, such as learning, reasoning, visual recognition, use of language and so on. Machine Learning on the other hand, is a major subset of AI that deals with the development of algorithms that can recognize patterns in data. The title of our first chapter - learning from data, thus faithfully describes what the subject is about.
+The \textbf{key idea} here, is to use past data points to uncover an underlying pattern that connects customer information with their repayment behavior. So that, we can use it to predict the creditworthiness of fresh applicants. Using this example, let us now outline the main elements of the machine learning process :
 
+\subsection{The Underlying Pattern}
+As discussed above, in machine learning, the idea is to uncover the underlying pattern from a given set of data points. In the bank loan example, this underlying pattern is the relation that connects customer information with their repayment behavior. We know some pattern exists for sure, but it is \textbf{unknown} to us and we only get glimpses of it through the available data points.
 
-\section{Pre-requisites for Machine Learning}
+\subsubsection*{Target Function}
+In this section, we will describe this underlying pattern mathematically. But first, let us first consider a simpler scenario. Suppose the bank employs the following rule for loan approval :
 
-If you find these three components in a problem statement, then machine learning is ready as an application tool.
+\begin{displayquote}
+    Approve every applicant whose annual income is greater than or equal to Rs. 7 lakh, otherwise reject the application.
+\end{displayquote}
 
-\subsection{A pattern exists}
-This condition makes sense because if there is no pattern, just unpredictable randomness, then there is nothing to learn.
+This is a simple rule with no uncertainty. Every input produces exactly one correct output. Such a relation can be easily represented via a regular mathematical function, formally called the \textbf{target function} :
 
-\subsection{It is unfeasible to pin it down mathematically}
-If the nature of problem is such that you can program it precisely and easily in mathematical terms, for example dividing two numbers, then you do not require learning from data.\\
-However, for instance, when trying to determine a user's movie preferences, it is easy to see that writing an exact mathematical formula for that is unfeasible. Learning from data, makes more sense in such scenarios.
+\begin{align*}
+    & f(\mathbf{x}) = \begin{cases} +1 & \text{if } x \geq 7 \\ -1 & \text{if } x < 7 \end{cases}
+\end{align*}
 
-\subsection{We have the data}
-As discussed, we are learning from data. So we first and foremost need to have the relevant data points. Otherwise, machine learning is not applicable. 
+Considering annual income as the only input, for simplicity. If $\mathbf{x} = 9$, then $f(9) = +1$, indicating that the loan shall be approved, as per the above rule.
 
+\subsubsection*{Target Distribution}
+However, we know that real world decision making is rarely this simple. Two applicants may have identical ages, salaries and employment histories, yet one eventually repays the loan while the other defaults. This can happen due to factors that are not captured in our data, such as job loss, unexpected medical expenses or simply the inherent uncertainty in human life. This leads us to an important observation : 
 
-\section{The Machine Learning Process}
-Next, let us formalize the machine learning process through an example from the finance domain. Consider a customer who applies for a loan. The Bank needs to decide whether it is a good idea to extend the loan or not, as the bank wants to maximize its profits.\\
-Naturally, the bank does not have a magic formula to decide whether a customer is credit worthy or not. Instead, they are going to rely on the historical records of customers and how their credit behavior turned out to be in hindsight. The idea is to look for a pattern in those historical data points, in order to predict the credit worthiness of future customers. The following are the major components of the machine learning process :
+\begin{displayquote}
+    Most practical, real world scenarios that we will deal with in machine learning are probabilistic in nature.
+\end{displayquote}
 
-\subsection{Target Function}
-The target function represents the underlying pattern that is unknown. We try to learn it approximately, through the available data points. It is denoted by :
-\begin{displaymath}
-    f : X \rightarrow Y
-\end{displaymath}
-Here $X$ is the domain, that is the set of all inputs and $Y$ the codomain, is the set of all outputs. 
-
-\subsection{Data}
-The data, which in this case refers to the historical record of customers, consists of two parts :
-\begin{enumerate}
-    \item The \textbf{Input}, which is the customer application information such as age, salary, years in residence, current debt and so on. Represented by a matrix $\mathbf{x}$.
-    \item The \textbf{Output}, which captures whether the customer was credit worthy or not in hindsight, from the bank's point of view. Represented by a binary $y$.
-\end{enumerate}
-The historical data from say, $N$ previous customers is therefore represented as : 
-\begin{displaymath}
-    \textbf{Data} : (\mathbf{x}_1,y_1), (\mathbf{x}_2,y_2), (\mathbf{x}_3,y_3)...(\mathbf{x}_N, y_N)
-\end{displaymath}
-As discussed before, these data points are used to uncover the underlying pattern relating customer data to their credit worthiness. 
-
-\subsection{Hypothesis Function}
-The hypothesis function is the formal name for our approximation of the unknown target function $f$, learned through the available data points. It is denoted by : 
-\begin{displaymath}
-    g : X \rightarrow Y
-\end{displaymath}
-The goal in machine learning is that $g$ approximates $f$ well, that is $g \approx f$.
-
-\subsection{The Learning Model}
-The learning model is what connects the data-set to the hypothesis function. The data points are fed into the learning model, which in turn comes out with the final hypothesis function. As an example, we analyze a simple learning model, called Perceptron next. 
-
-
-\section{Perceptron}
-Continuing with the above example from the finance domain, let us begin by looking at the given data. The data is available to us in the form of $N$ input-output pairs : 
+Therefore, instead of assuming a fixed output for every input, we describe the underlying pattern in terms of a conditional probability distribution, formally called the \textbf{target distribution} :
 
 \begin{displaymath}
-    (\mathbf{x}_1,y_1), (\mathbf{x}_2,y_2), (\mathbf{x}_3,y_3)...(\mathbf{x}_N, y_N)
+    P(y \ | \ \mathbf{x})
 \end{displaymath}
- 
-Here $y_n \in \{+1, -1\}$ represents the binary decision of approving or rejecting the loan request and $\mathbf{x}_n$ is the application information of the $n^{th}$ customer, which is represented by a column matrix as shown below : 
+
+Which basically tells us the probabilities of all possible outputs $y$, for a given input $\mathbf{x}$. For example :
+
+\begin{align*}
+    & P(y = +1 \ | \ x = 9) = 0.80 \\
+    & P(y = -1 \ | \ x = 9) = 0.20
+\end{align*}
+
+Meaning that an applicant with a salary of Rs. 9 lakhs per annum, has an 80\% probability of repaying the loan and a 20\% probability of defaulting.
+
+It is also important to \textbf{note} that the target function is simply a special case of the more general concept of target distribution. For example, when the probability of a certain output is 1 and thereby 0 for all others, the target distribution collapses to a target function :
+
+\begin{align*}
+    & P(y \ | \ \mathbf{x}) = \begin{cases} 1 & \text{if } y = f(\mathbf{x}) \\ 0 & \text{if } y \neq f(\mathbf{x}) \end{cases}
+\end{align*}
+
+\subsubsection*{Input Distribution}
+So far, we have discussed how the target distribution quantifies the likelihood of all possible outputs for a given input. The target distribution remains the core underlying pattern that we will try to capture. However, there is another important probabilistic aspect to our data :
+
+\begin{displayquote}
+    The probability of encountering a certain type of input versus another.
+\end{displayquote}
+
+For example, suppose there is a bag full of balls, of various colors. If we pick a ball at random, then the composition of the bag itself, would naturally lead to a probability of picking one color ball versus the other, as illustrated by the image below :
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{bag.png}
+    \caption{Bag of Balls}
+    \label{bag}
+\end{figure}
+
+Similarly, in our bank loan example, imagine that the bag of balls represents the population of loan applicants in a particular city, where each applicant is described by a set of input attributes, such as age, annual income, employment history, outstanding debt and so on.
+
+Then, just like the bag's natural composition determines the probability of picking a certain color ball, every population will naturally and inherently have an underlying probability of different input types. For instance, applications from married couples earning Rs. 20–25 lakhs per annum are going to be much more common, compared to let us say, children in school or retired old people. In machine learning, this probability distribution on the input space, is formally called the \textbf{input distribution} :
+
+\begin{displaymath}
+    P(\mathbf{x})
+\end{displaymath}
+
+The input distribution, just like the target distribution remains unknown to us. The only requirement is, that our data points are \textbf{independently} generated from the same underlying distribution. In the bag of balls analogy, it means sampling with replacement, or equivalently treating each draw as an independent draw from the same underlying distribution.
+
+This is a fairly natural requirement, because our data is a sample from a certain population and we ultimately want our machine learning model to perform well on fresh observations drawn from that very same population.
+
+\subsubsection*{Joint Distribution}
+So, now we have two probability distributions. Input distribution describing how likely we are to encounter a particular input and target distribution, describing the probability of all outputs, given that input.
+
+Together, these distributions describe how our data points are generated. First, an input $\mathbf{x}$ is drawn according to $P(\mathbf{x})$. Then, given that input, an output $y$ is generated according to $P(y \ | \ \mathbf{x})$. Hence, giving us the \textbf{joint distribution} :
+
+\begin{displaymath}
+    P(\mathbf{x}) \ P(y \ | \ \mathbf{x}) = P(\mathbf{x}, y)
+\end{displaymath}
+
+
+\subsection{The Data Set}
+The data set is simply a collection of data points generated by the unknown joint distribution, as described above. In the loan approval example, each data point corresponds to a past customer and collecting $N$ such data points gives us the required data set :
+
+\begin{displaymath}
+    \mathbf{D} = \{(\mathbf{x}_1,y_1), (\mathbf{x}_2,y_2), (\mathbf{x}_3,y_3)...(\mathbf{x}_N, y_N)\}
+\end{displaymath}
+
+Where $\mathbf{x}_n$ is the application information of the $n^{th}$ customer, represented by an array of numbers as shown below : 
 
 \begin{displaymath}
 \mathbf{x}_n = \begin{bmatrix}
 x_1 \\
 x_2 \\
-x_3 \\
-x_4 \\
 . \\
 . \\
 x_d
 \end{bmatrix}
 \end{displaymath}
 
-$x_1$, $x_2$, $x_3$ and so on, upto $x_d$ are the attributes of a customer like age, salary, years in residence, outstanding debt and so on.
-
-\subsection{Perceptron Function}
-
-What perceptron does, is give different weights to each of the customer attributes. The weights are multiplied to their respective attributes and then summed together as follows : 
+Here $x_1$, $x_2$ and so on upto $x_d$ are data attributes of a customer like age, annual income, years in residence, outstanding debt and so on. While the corresponding output :
 
 \begin{displaymath}
-    w_1x_1 + w_2x_2 + ... + w_dx_d = \sum_{i = 1}^{d} w_ix_i
+    y_n \in \{+1, -1\}
 \end{displaymath}
 
-The above linear summation of weights and attributes is called the \textbf{credit score} of an individual customer. The idea is pretty simple : If the credit score is greater than a certain threshold, then we approve the loan, else we deny it. This can be re-written as : 
+Represents whether that customer eventually turned out to be creditworthy or not. Now, the data set does not reveal the target distribution completely, but it provides us with examples using which we can attempt to approximate it. In other words, the data set acts as our limited window into the underlying pattern.
+
+
+\section{Perceptron : Our First Learning Model}
+So far, we have examined the two fundamental ingredients of every machine learning process, the \textbf{underlying pattern} and the \textbf{data set}. The next question is : 
+
+\begin{displayquote}
+    How do we use the data set to learn something useful about the target distribution ?
+\end{displayquote}
+
+To answer this question, we introduce perceptron, a simple linear model. Let us suppose that for a particular customer :
 
 \begin{align*}
-    & \sum_{i = 1}^{d} w_ix_i > \text{threshold (Approve Loan)} \\
-    & \sum_{i = 1}^{d} w_ix_i < \text{threshold (Deny Loan)}
+    & P(y = +1 \ | \ \mathbf{x}_n) = 0.80 \\
+    & P(y = -1 \ | \ \mathbf{x}_n) = 0.20
 \end{align*}
+ 
+The perceptron does not attempt to estimate these probabilities. Instead, it only predicts the final binary output. In this case, it would simply predict :
 
-This is equivalent to : 
+\begin{displaymath}
+    y = +1
+\end{displaymath}
+
+Although, this is only a simplified approximation of the underlying probability distribution, it provides an excellent starting point for understanding how machine learning models work. More advanced learning models introduced later will attempt to capture the probability distribution more explicitly.
+
+\subsection{Perceptron Hypothesis Function}
+The perceptron works by assigning a numerical weight to each input data attribute, such as age, income and so on. The weighted attributes are then summed together to produce a single score :
+
+\begin{displaymath}
+    w_1x_1 + w_2x_2 + ... + w_dx_d
+\end{displaymath}
+
+This can be interpreted as the credit score assigned by the perceptron. The idea is pretty simple, if the credit score is greater than a certain threshold, the loan is approved, otherwise it is denied :
 
 \begin{align*}
-    & \sum_{i = 1}^{d} w_ix_i - \text{threshold} > 0 \ (\text{Approve Loan)} \\
-    & \sum_{i = 1}^{d} w_ix_i - \text{threshold} < 0 \ (\text{Deny Loan)}
+    & w_1x_1 + w_2x_2 + ... + w_dx_d > \text{threshold \ \ \ (Approve)} \\
+    & w_1x_1 + w_2x_2 + ... + w_dx_d \leq \text{threshold \ \ \ (Deny)}
 \end{align*}
 
-The above formula outputs a real value that could be either greater than, equal to or less than zero. In order to output a binary value (+1 or -1) representing approval or denial of credit respectively, similar to the output $y$ of our data points, we can wrap the above formula inside a \textbf{sign} function.
+For mathematical convenience, we rewrite the threshold as another weight :
 
 \begin{displaymath}
-    \text{sign} \left( \sum_{i = 1}^{d} w_ix_i - \text{threshold} \right)
+    w_0 = -\text{threshold}
 \end{displaymath}
 
-The sign is just a function that takes in the real number value and outputs +1 if the real value is greater than zero and -1 if the real value is less than or equal to zero, hence giving us the binary credit decision.
-
-Further, we can simplify the above notation by making the threshold as just another weight $w_0$ and introduce an artificial coordinate $x_0 = 1$ to go along with it. This simplifies the above expression to : 
+along with an artificial attribute to go along with it :
 
 \begin{displaymath}
-    \text{sign} \left( \sum_{i = 0}^{d} w_ix_i \right)
+    x_0 = 1
 \end{displaymath}
 
-Next, we re-write the formula in vector (column matrix) notation as follows : 
+Hence, the decision rule now becomes :
+
+\begin{align*}
+    & w_0x_0 + w_1x_1 + w_2x_2 + ... + w_dx_d > 0 \ \ \ \ \text{(Approve)} \\
+    & w_0x_0 + w_1x_1 + w_2x_2 + ... + w_dx_d \leq 0 \ \ \ \ \text{(Deny)}
+\end{align*}
+
+Next, we write the above expression in vector notation to make it clean and concise : 
 
 \begin{displaymath}
 w_0x_0 + w_1x_1 + .. + w_dx_d \ = \begin{bmatrix}
@@ -155,53 +216,129 @@ x_d
 \end{bmatrix} = \ \mathbf{w^T x}
 \end{displaymath}
 
-Here, $\mathbf{x}$ is the column matrix representing the various attributes of a customer and $\mathbf{w}^T$ is the transposed matrix, representing the weights assigned to each attribute. Hence giving us the cleaner final perceptron formula : 
+Since, the above formula outputs a real number that could be greater than, equal to or less than zero whereas our desired output is binary, we pass this value through the \textbf{sign} function, which outputs $+1$ if the value is greater than zero and $-1$ otherwise, hence giving us the final perceptron hypothesis function :
 
 \begin{displaymath}
-    \text{sign}(\mathbf{w^T x})
+    h(\mathbf{x}) = \text{sign}(\mathbf{w^T x})
+\end{displaymath}
+
+\subsubsection*{Hypothesis Set}
+The mathematical form of the hypothesis function is now fixed. The only unknown quantities are the weights contained in the vector \(\mathbf{w}\). Weights are real numbers and can therefore take infinitely many values. 
+
+Each choice of the weight vector thereby produces a different hypothesis. The collection of all such candidate hypotheses is called the hypothesis set :
+
+\begin{displaymath}
+    \mathbf{H} = \{h_1, h_2, h_3 ....\}
 \end{displaymath}
 
 \subsection{Perceptron Learning Algorithm}
- Given the data points from existing customers : 
+The task now is to compute the correct values for the weight vector, thereby finding the optimal hypothesis function. We begin by initializing the weights randomly, usually to zero. The perceptron learning algorithm then iterates through the data set, searching for errors. For perceptron, the \textbf{pointwise error} is calculated as the binary error :
+
+\begin{align*}
+    & e(h(\mathbf{x}), y) = \begin{cases} 1 & \text{if } h(\mathbf{x}_n) \neq y_n \\ 0 & \text{if } h(\mathbf{x}_n) = y_n \end{cases}
+\end{align*}
+
+That is, whether our hypothesis function agrees or disagrees with the actual observed output, on a particular data point. Taking average of the pointwise errors over the entire data set, gives us the total \textbf{in-sample error} :
+
+\begin{displaymath}
+    E_{in}(h) = \frac{1}{N} \sum_{n=1}^{N} e(h(\mathbf{x}_n), y_n)
+\end{displaymath}
+
+For perceptron, it represents the fraction of misclassified points in the data set. To minimize the in-sample error, the learning algorithm updates the weight vector whenever a misclassified point is found, by applying the following \textbf{update rule} :
+
+\begin{displaymath}
+    \mathbf{w}_{new} = \mathbf{w} + y_n\mathbf{x}_n
+\end{displaymath}
+
+The learning algorithm continues making such updates to the weight vector, until no misclassified points remain in the data set or another stopping criterion is reached. Thereby arriving at the final set of weights that yield the lowest in-sample error, thus giving us our \textbf{final hypothesis} function :
+
+\begin{displaymath}
+    E_{in} \approx 0 \implies h_{f}
+\end{displaymath}
+
+
+\section{Generalization}
+However, remember that the goal in machine learning is not about performing well on the available data set, but to perform well on fresh unseen examples generated from the same joint distribution. That is, to have a low \textbf{out-of-sample error} :
+
+\begin{displaymath}
+    E_{out}(h) = \mathbb{E}_{(\mathbf{x},y)}[e(h(\mathbf{x}),y)]
+\end{displaymath}
+
+Which represents the \textbf{expected error} over the underlying joint distribution. Since the joint distribution is unknown, out-of-sample error cannot be computed or minimized directly. Instead, the learning model minimizes the in-sample error, expecting the resulting final hypothesis function to achieve a low out-of-sample error as well, that is :
+
+\begin{displaymath}
+    E_{in}(h) \approx 0 \ \ \text{ and } \ \ E_{out}(h) \approx E_{in}(h)
+\end{displaymath}
+
+But this raises an important question, how do we guarantee out-of-sample \textbf{generalization} from low in-sample error?
+
+\begin{displaymath}
+    E_{out}(h) \approx E_{in}(h) \ ?
+\end{displaymath}
+
+\subsection{Possible Vs Probable}
+In order to tackle the fundamental question raised above, let us continue with our bank loan example alongside the perceptron learning model and frame it as a simple probability experiment. Think of the applicants in a city as marbles in a bowl. A marble is colored \textbf{green} if our hypothesis function classifies that applicant correctly, and \textbf{red} if we make an error.
+
+Our data set thus, corresponds to a sample drawn \textbf{independently} from that bowl. Meaning, we replace the marble after every pick, so that the next pick remains independent as the underlying probability distribution remains \textbf{identical}.
+
+In line with the above analogy, the in-sample error for our current hypothesis function, thus corresponds to the fraction of red marbles in our sample. Meanwhile, the out-of-sample error corresponds to the unknown probability of red marbles inside the bowl, as illustrated below :
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{bowl.jpg}
+    \caption{Bowl of Marbles}
+    \label{bowl}
+\end{figure}
+
+Now, let us say the above bowl consists of 100 marbles, 80 colored green and 20 colored red as per our current hypothesis and suppose we pick a sample of 10 marbles out of it randomly and independently. Then, is it possible that most of them turn out to be red?
+
+\begin{displayquote}
+    Well, it is \textbf{possible}, but is it \textbf{probable}?
+\end{displayquote}
+
+Intuitively, picking a mostly red sample from a mostly green bowl seems unlikely. Exact calculation confirms this, showing that the probability of getting 5 or more reds in a sample of 10 from the above bowl, is only about 0.03 or 3\%.
+
+In fact, we would intuitively expect the fraction of red marbles in our sample to reflect the unknown probability of red marbles inside the bowl. Especially as the sample size grows larger, just like with an increasing number of coin flips, the observed frequency of Heads Vs Tails tends to get closer to the underlying probability distribution of 0.5 or 50\% each.
+
+Hence, as per the laws of statistics and probability, we can expect the fraction of red marbles or errors in the sample = $E_{in}(h)$ to track the unknown probability of red marbles inside the bowl = $E_{out}(h)$, as the sample size grows larger.
+
+This probabilistic understanding is formalized via the \textbf{Hoeffding Inequality}, one of the laws of large numbers, as follows : 
 
  \begin{displaymath}
-     (\mathbf{x}_1,y_1), (\mathbf{x}_2,y_2), (\mathbf{x}_3,y_3)...(\mathbf{x}_N, y_N)
- \end{displaymath}
-
-The perceptron learning algorithm iterates through the dataset, looking for a misclassified point $(\mathbf{x}_n, y_n)$, where : 
-
-\begin{displaymath}
-    y_n \neq \text{sign}(\mathbf{w^T}\mathbf{x}_n)
+    P[ \ |E_{in}(h) - E_{out}(h)| > \epsilon \ ] \leq 2e^{-2 \epsilon^2 N}
 \end{displaymath}
 
-Whenever a misclassified point is found, the weight vector is updated to nudge the classifier in the right direction by applying the following \textbf{update rule} : 
+In words : 
+
+\begin{displayquote}
+    The probability of $E_{in}(h)$ and $E_{out}(h)$ diverging beyond an accepted tolerance value will be low, if the tolerance value $\epsilon$ is reasonable and we have a large number $N$ of independent and identically distributed data points.
+\end{displayquote}
+
+The following tradeoff can be clearly observed in the above inequality. A \textbf{larger} $N$ makes the probability tighter, giving us more confidence in our out-of-sample performance, whereas a \textbf{smaller} $\epsilon$ makes the probability bound looser, since a smaller difference is harder to guarantee. Therefore, giving us a \textbf{probabilistic}, \textbf{approximate} bound between $E_{in}(h)$ and $E_{out}(h)$ via the Hoeffding Inequality.
+
+
+\section{Appendix}
+
+\subsection{Update Rule Justification}
+In this additional section, we examine how the perceptron update rule actually nudges the classifier in the required direction at each misclassified point. If a point $(\mathbf{x}_n,y_n)$ is misclassified, it means : 
 
 \begin{displaymath}
-    \mathbf{w}_{new} = \mathbf{w} + y_n\mathbf{x}_n
+    \text{sign}(\mathbf{w^T}\mathbf{x}_n) \neq y_n
 \end{displaymath}
 
-This process continues, until no misclassified point is left.
-
-\subsection{Justification for the Update Rule}
-If a point $(\mathbf{x}_n,y_n)$ is misclassified, it means : 
-
-\begin{displaymath}
-    y_n \neq \text{sign}(\mathbf{w^T}\mathbf{x}_n)
-\end{displaymath}
-
-That is, $y_n = +1$ but $\text{sign}(\mathbf{w^T}\mathbf{x}_n) = -1$ or vice versa. Accordingly, the perceptron updates the weight vector as follows : 
+Accordingly, the perceptron updates the weight vector as follows : 
 
 \begin{displaymath}
     \mathbf{w}_{new} = \mathbf{w} + y_n\mathbf{x}_n
 \end{displaymath}
 
-Let us examine how this update affects the classification decision. Substituting the updated weight vector from above, we get : 
+Substituting the updated weight vector into the linear score gives :
 
 \begin{displaymath}
     \mathbf{w}_{new}^\mathbf{T}\mathbf{x}_n = (\mathbf{w} + y_n\mathbf{x}_n)\mathbf{^T}\mathbf{x}_n
 \end{displaymath}
 
-Expanding the right-hand side : 
+Expanding the right-hand side, we get : 
 
 \begin{displaymath}
     \mathbf{w}_{new}^\mathbf{T}\mathbf{x}_n = \mathbf{w^T}\mathbf{x}_n + y_n\mathbf{x}_n^\mathbf{T}\mathbf{x}_n
@@ -213,61 +350,114 @@ This is equivalent to :
     \mathbf{w}_{new}^\mathbf{T}\mathbf{x}_n = \mathbf{w^T}\mathbf{x}_n + y_n||\mathbf{x}_n||^2
 \end{displaymath}
 
-So, for a misclassified point, if $y_n = +1$ ($\text{sign}(\mathbf{w^T}\mathbf{x}_n) = -1$) then : 
+Now, for a misclassified point, where the observed output is :
+
+\begin{displaymath}
+    y_n = +1
+\end{displaymath}
+
+Whereas our hypothesis function predicted :
+
+\begin{displaymath}
+    \text{sign}(\mathbf{w^T}\mathbf{x}_n) = -1 \implies \mathbf{w^T}\mathbf{x}_n \leq 0
+\end{displaymath}
+
+After the update, we get :
 
 \begin{displaymath}
     \mathbf{w}_{new}^\mathbf{T}\mathbf{x}_n = \mathbf{w^T}\mathbf{x}_n + ||\mathbf{x}_n||^2
 \end{displaymath}
 
-That is : 
+Since,
 
 \begin{displaymath}
-    \mathbf{w}_{new}^\mathbf{T}\mathbf{x}_n > \mathbf{w^T}\mathbf{x}_n
+    ||\mathbf{x}_n||^2 > 0
 \end{displaymath}
 
-And when $y_n = -1$ ($\text{sign}(\mathbf{w^T}\mathbf{x}_n) = +1$) : 
+The update increases the score assigned to that particular customer. This might not lead to an immediate sign correction, but it is clearly pushing it towards the correct side.
+
+Similarly, when : 
+
+\begin{displaymath}
+    y_n = -1
+\end{displaymath}
+
+And our hypothesis function predicts :
+
+\begin{displaymath}
+    \text{sign}(\mathbf{w^T}\mathbf{x}_n) = +1 \implies \mathbf{w^T}\mathbf{x}_n > 0
+\end{displaymath}
+
+The update gives us :
 
 \begin{displaymath}
     \mathbf{w}_{new}^\mathbf{T}\mathbf{x}_n = \mathbf{w^T}\mathbf{x}_n - ||\mathbf{x}_n||^2
 \end{displaymath}
 
-That is : 
+Hence, showing that each update to the weight vector nudges the perceptron in the required direction, improving its performance on that particular data-point. 
+
+\subsection{Geometric Interpretation}
+Next, we examine the perceptron update rule from the lens of vector geometry. The perceptron hypothesis function classifies the data points as follows :
 
 \begin{displaymath}
-    \mathbf{w}_{new}^\mathbf{T}\mathbf{x}_n < \mathbf{w^T}\mathbf{x}_n
+    h(\mathbf{x}) = \text{sign}(\mathbf{w^T x})
 \end{displaymath}
 
-This shows that, each update to the weight vector nudges the perceptron in the right direction, improving its classification decision for that particular data point.
-Further, as per the perceptron \textbf{convergence theorem}, if the dataset was \textbf{linearly separable} to begin with, then the perceptron learning algorithm is guaranteed to find the weight vector that correctly classifies all the data points.
+The vector multiplication inside the sign function, can be written in the dot product notation as follows :
 
-The proof for the convergence theorem is not provided here. And the data being linearly separable simply means that, when the data points are plotted on a two dimensional plane, it is possible to draw a line that correctly separates them in two categories. The following image illustrates the above discussion : 
+\begin{displaymath}
+    \mathbf{w^T x} = |\textbf{w}| \ |\textbf{x}| \ cos\theta
+\end{displaymath}
+
+Consider an example, where the true output is $y_n = +1$, but our hypothesis function misclassifies it as $-1$. Since $\text{sign}(\mathbf{w^T x}_n) = -1$ :
+
+\begin{displaymath}
+    \mathbf{w^T x}_n \leq 0 \implies |\textbf{w}| \ |\textbf{x}_n| \ cos\theta \leq 0
+\end{displaymath}
+
+Which makes sense because the angle between $\mathbf{w}_{old}$ and $\mathbf{x}_n$ is between $90^\circ$ and $180^\circ$ and $\cos\theta$ is less than or equal to zero in this range. Since the above point is misclassified, as per the update rule, we update the weight vector as follows :
+
+\begin{displaymath}
+    \textbf{w}_{new} = \textbf{w}_{old} + y_n\textbf{x}_n \implies \textbf{w}_{new} = \textbf{w}_{old} + \textbf{x}_n
+\end{displaymath}
+
+as illustrated in the image below : 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.5\linewidth]{PLA.PNG}
-    \caption{Perceptron}
-    \label{perceptron}
+    \includegraphics[width=0.7\linewidth]{graph.png}
+    \caption{Vector Addition Geometry}
+    \label{graph}
 \end{figure}
 
-The purple line represents our linear perceptron classifier that is uniquely determined by the choice of weight vector $\mathbf{w}$. We have a misclassified plus point in the minus region and the update rule tries to correct it by nudging the classifier in the right direction.
 
 
-\section{Types of Learning}
-As discussed in the introduction, machine learning is about learning patterns from data. Alternatively, we can put it as \textbf{using a set of observations to uncover an underlying process}. In either case, we have established that having the set of observations or data is a non-negotiable. However, the form in which the data is available to us can vary. Hence, based on the form of available data points and the type of learning model employed, machine learning can be broadly categorized into three types : supervised learning, unsupervised learning and reinforcement learning.  
+The effect of this update on the angle between $\mathbf{w}_{new}$ and $\mathbf{x}_n$ is visible in the above image. The angle is now acute and hence the dot product will be now be positive, since $cos\theta > 0$, when the angle is between $0^\circ$ and $90^\circ$. So now :
 
-\subsection{Supervised Learning}
-Supervised learning is when a model is provided with correctly labeled data (\textbf{input, correct output}) as seen in the perceptron example above ($\mathbf{x}_n$, $y_n$).
+\begin{displaymath}
+    |\textbf{w}| \ |\textbf{x}_n| \ cos\theta > 0 \implies \text{sign}(\mathbf{w^T x}_n) = +1 = y_n
+\end{displaymath}
 
-\subsection{Unsupervised Learning}
-Unsupervised learning is when the model is required to find patterns or clusters within an unlabeled dataset (\textbf{input, no output}).
+Hence correcting the misclassified point. In general, while a single update might not correct the classification of a data point immediately, as shown in the above example, it clearly moves $\mathbf{w}_{new}$ in the required direction with respect to $\mathbf{x}$, such that the classification eventually becomes correct, possibly after multiple updates.
 
-\subsection{Reinforcement Learning}
-Reinforcement learning is when the model learns from the consequences of its actions (\textbf{input, score for a particular choice of output}).
+\subsection{Convergence Theorem}
+The convergence theorem for perceptron guarantees that if the data set is \textbf{linearly separable}, repeated updates to the weight vector via the update rule will eventually classify all points correctly.
+
+Data set being linearly separable simply means that, when the data points are plotted on a graph, it is possible to draw a straight-line that completely separates them into two distinct classes.
+
+\begin{displayquote}
+    This theorem is stated here without proof, as the proof is beyond the scope and requirement of this chapter.
+\end{displayquote}
 
 
 \section{References}
 \begin{enumerate}
-    \item CalTech Machine Learning Course - CS156, Lecture 1.
+    \item CalTech Machine Learning Course. Learning From Data (CS156) :\\
+    Lecture 1 - The Learning Problem.
+    \item CalTech Machine Learning Course. Learning From Data (CS156) :\\
+    Lecture 2 - Is Learning Feasible?
+    \item CalTech Machine Learning Course. Learning From Data (CS156) :\\
+    Lecture 4 - Error and Noise.
 \end{enumerate}
 
 
